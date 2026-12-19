@@ -96,6 +96,10 @@ public sealed partial class MainWindow : Window
     private async void RootGrid_Loaded(object sender, RoutedEventArgs e)
     {
         TitleBarHelper.ApplySystemThemeToCaptionButtons(this, RootGrid.ActualTheme);
+
+        // 每次启动清理下载目录里的旧安装包（<= 当前版本全删，> 当前版本只留版本号最高的一个）
+        UpdateService.CleanupDownloadedInstallers();
+
         // 默认进入主页（Gallery 的启动行为）
         if (rootFrame.CurrentSourcePageType == null)
         {
