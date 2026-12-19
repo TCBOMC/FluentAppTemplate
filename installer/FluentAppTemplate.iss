@@ -725,10 +725,20 @@ begin
     WizardForm.BackButton.Visible := False;
     WizardForm.CancelButton.Visible := False;
   end
+  else if CurPageID = wpInstalling then
+  begin
+    // 安装进行中：Inno 默认会隐藏 Next 按钮且保持 Enabled=True，
+    // 这里若只是重新显示而不禁用，按钮会变成可点击的“下一步”。
+    // 保持可见但明确禁用，安装完成进入 wpFinished 后 Inno 会重新启用。
+    WizardForm.NextButton.Visible := True;
+    WizardForm.NextButton.Enabled := False;
+    WizardForm.BackButton.Visible := False;
+    WizardForm.CancelButton.Visible := True;
+  end
   else
   begin
     WizardForm.NextButton.Visible := True;
-    if UpdateMode or (CurPageID = wpInstalling) or (CurPageID = wpFinished) then
+    if UpdateMode or (CurPageID = wpFinished) then
       WizardForm.BackButton.Visible := False
     else
       WizardForm.BackButton.Visible := True;
