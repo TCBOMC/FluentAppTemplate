@@ -87,8 +87,9 @@ public static class UpdateDialog
             RequestedTheme = theme,
             Title = loc.Get("发现新版本"),
             Content = panel,
-            PrimaryButtonText = loc.Get("更新"),
-            CloseButtonText = loc.Get("取消"),
+            // 左：取消（Primary 槽位，非默认样式）；右：更新（Close 槽位 + 默认按钮高亮）
+            PrimaryButtonText = loc.Get("取消"),
+            CloseButtonText = loc.Get("更新"),
             DefaultButton = ContentDialogButton.Close,
         };
 
@@ -101,7 +102,7 @@ public static class UpdateDialog
             if (downloading && !allowClose) args.Cancel = true;
         };
 
-        dialog.PrimaryButtonClick += async (sender, args) =>
+        dialog.CloseButtonClick += async (sender, args) =>
         {
             if (downloading)
             {
