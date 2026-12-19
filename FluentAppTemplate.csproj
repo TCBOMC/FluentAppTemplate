@@ -9,6 +9,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <RootNamespace>FluentAppTemplate</RootNamespace>
     <AssemblyName>FluentAppTemplate</AssemblyName>
+    <Version>0.0.1</Version>
     <StartupObject>FluentAppTemplate.AppEntry</StartupObject>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <UseWinUI>true</UseWinUI>

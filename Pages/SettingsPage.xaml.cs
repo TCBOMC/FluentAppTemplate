@@ -19,7 +19,10 @@ public sealed partial class SettingsPage : Page
         get
         {
             var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
-            return v == null ? string.Empty : $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}";
+            if (v == null) return string.Empty;
+            return v.Revision > 0
+                ? $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}"
+                : $"{v.Major}.{v.Minor}.{v.Build}";
         }
     }
 
