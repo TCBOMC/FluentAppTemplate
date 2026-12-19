@@ -1,0 +1,121 @@
+name: Build Installer
+
+# 仅在推送 v* 标签或手动触发时才打包；普通代码提交不触发，也不回写版本号到仓库。
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version_bump:
+        description: '版本类型 (major/minor/patch)'
+        required: false
+        default: 'patch'
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+jobs:
+  version-manager:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release_tag: ${{ steps.version.outputs.release_tag }}
+      checkout_ref: ${{ steps.version.outputs.checkout_ref }}
+      publish: ${{ steps.version.outputs.publish }}
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate version
+        id: version
+        shell: bash
+        run: |
+          LATEST_TAG=$(git tag --list 'v[0-9]*.[0-9]*' | sort -V | tail -n1)
+          if [ -z "$LATEST_TAG" ]; then LATEST_TAG="v0.0.0"; fi
+          echo "Latest tag: $LATEST_TAG"
+
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${{ github.ref_name }}"
+            VERSION=${TAG#v}
+            RELEASE_TAG="$TAG"
+            CHECKOUT_REF="$TAG"
+            echo "Tag trigger: $TAG"
+
+          elif [ "${{ github.event_name }}" == "workflow_dispatch" ] && [ -n "${{ inputs.version_bump }}" ]; then
+            LATEST_VERSION=${LATEST_TAG#v}
+            IFS='.' read -r MAJOR MINOR PATCH <<< "$LATEST_VERSION"
+            PATCH=${PATCH:-0}
+            case "${{ inputs.version_bump }}" in
+              major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+              minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+              patch) PATCH=$((PATCH + 1)) ;;
+            esac
+            VERSION="$MAJOR.$MINOR.$PATCH"
+            TAG="v$VERSION"
+            RELEASE_TAG="$TAG"
+            CHECKOUT_REF="$TAG"
+            if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+              git config user.name "github-actions[bot]"
+              git config user.email "github-actions[bot]@users.noreply.github.com"
+              git tag "$TAG"
+              git push origin "$TAG"
+            fi
+            echo "Manual bump: $TAG"
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          echo "checkout_ref=$CHECKOUT_REF" >> "$GITHUB_OUTPUT"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+  build-installer:
+    needs: version-manager
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version-manager.outputs.checkout_ref }}
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build app
+        shell: pwsh
+        run: dotnet build FluentAppTemplate.csproj -c Release
+
+      - name: Compile installer
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ needs.version-manager.outputs.version }}
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/dMyAppVersion=$env:APP_VERSION" installer\FluentAppTemplate.iss
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FluentAppTemplate_Setup_${{ needs.version-manager.outputs.version }}
+          path: installer/Output/FluentAppTemplate_Setup_*.exe
+          if-no-files-found: error
+
+      - name: Publish release
+        if: needs.version-manager.outputs.publish == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.version-manager.outputs.release_tag }}
+          name: ${{ needs.version-manager.outputs.version }}
+          files: installer/Output/FluentAppTemplate_Setup_*.exe
+          generate_release_notes: true

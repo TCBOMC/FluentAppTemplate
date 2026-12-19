@@ -1,0 +1,98 @@
+<Page
+    x:Class="FluentAppTemplate.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls">
+    <Page.Resources>
+        <x:Double x:Key="SettingsCardSpacing">4</x:Double>
+        <Style
+            x:Key="SettingsSectionHeaderTextBlockStyle"
+            BasedOn="{StaticResource BodyStrongTextBlockStyle}"
+            TargetType="TextBlock">
+            <Setter Property="Margin" Value="1,30,0,6" />
+        </Style>
+    </Page.Resources>
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock
+            x:Name="PageHeader"
+            MaxWidth="1064"
+            Margin="36,24,36,0"
+            AutomationProperties.HeadingLevel="Level1"
+            Style="{StaticResource TitleTextBlockStyle}"
+            Text="{x:Bind Loc.Get('设置'), Mode=OneWay}" />
+
+        <ScrollView Grid.Row="1" Padding="36,0,36,0" VerticalScrollBarVisibility="Auto">
+            <Border>
+                <StackPanel MaxWidth="1064" Spacing="{StaticResource SettingsCardSpacing}">
+                    <!-- 外观与行为 -->
+                    <TextBlock
+                        Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
+                        Text="{x:Bind Loc.Get('外观与行为'), Mode=OneWay}" />
+
+                    <toolkit:SettingsCard
+                        Description="{x:Bind Loc.Get('选择应用主题'), Mode=OneWay}"
+                        Header="{x:Bind Loc.Get('应用主题'), Mode=OneWay}">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE790;" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <ComboBox x:Name="themeMode" SelectionChanged="themeMode_SelectionChanged">
+                            <ComboBoxItem Tag="0" />
+                            <ComboBoxItem Tag="1" />
+                            <ComboBoxItem Tag="2" />
+                        </ComboBox>
+                    </toolkit:SettingsCard>
+
+                    <toolkit:SettingsCard
+                        Description="{x:Bind Loc.Get('选择侧栏位置'), Mode=OneWay}"
+                        Header="{x:Bind Loc.Get('导航位置'), Mode=OneWay}">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xF594;" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <ComboBox x:Name="navigationLocation" SelectionChanged="navigationLocation_SelectionChanged">
+                            <ComboBoxItem Tag="Left" />
+                            <ComboBoxItem Tag="Top" />
+                        </ComboBox>
+                    </toolkit:SettingsCard>
+
+                    <!-- 语言 -->
+                    <TextBlock
+                        Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
+                        Text="{x:Bind Loc.Get('语言设置'), Mode=OneWay}" />
+                    <toolkit:SettingsCard
+                        Description="{x:Bind Loc.Get('选择界面语言'), Mode=OneWay}"
+                        Header="{x:Bind Loc.Get('界面语言'), Mode=OneWay}">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xF2B7;" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <ComboBox
+                            x:Name="languageMode"
+                            DisplayMemberPath="DisplayName"
+                            SelectionChanged="languageMode_SelectionChanged" />
+                    </toolkit:SettingsCard>
+
+                    <!-- 关于 -->
+                    <TextBlock
+                        Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
+                        Text="{x:Bind Loc.Get('关于'), Mode=OneWay}" />
+                    <toolkit:SettingsExpander
+                        Margin="0,0,0,36"
+                        Description="{x:Bind Loc.Get('关于说明'), Mode=OneWay}"
+                        Header="FluentAppTemplate">
+                        <toolkit:SettingsExpander.HeaderIcon>
+                            <BitmapIcon ShowAsMonochrome="False" UriSource="/Assets/app.ico" />
+                        </toolkit:SettingsExpander.HeaderIcon>
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            IsTextSelectionEnabled="True"
+                            Text="{x:Bind Version}" />
+                    </toolkit:SettingsExpander>
+                </StackPanel>
+            </Border>
+        </ScrollView>
+    </Grid>
+</Page>

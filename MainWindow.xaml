@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="FluentAppTemplate.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:FluentAppTemplate"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Title="FluentAppTemplate"
+    mc:Ignorable="d">
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="RootGrid" Loaded="RootGrid_Loaded">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Fluent TitleBar：返回、侧栏切换、标题、右侧设置区 -->
+        <TitleBar
+            x:Name="titleBar"
+            Title="FluentAppTemplate"
+            BackRequested="TitleBar_BackRequested"
+            IsBackButtonVisible="{x:Bind RootFrame.CanGoBack, Mode=OneWay}"
+            IsPaneToggleButtonVisible="True"
+            PaneToggleRequested="TitleBar_PaneToggleRequested">
+            <!--
+                注意：WinAppSDK 1.8 的 TitleBar 还没有 2.1 才加入的拖动区域自动识别
+                （IsDragRegion / RecomputeDragRegions），TitleBar.Content 的空白区域会挡住拖动。
+                因此沿用 2.1 之前官方 Gallery 的写法：搜索框固定宽度并居中，两侧留出空白区域可拖动。
+            -->
+            <TitleBar.IconSource>
+                <ImageIconSource ImageSource="/Assets/app.ico" />
+            </TitleBar.IconSource>
+            <TitleBar.Content>
+                <AutoSuggestBox
+                    x:Name="controlsSearchBox"
+                    Width="320"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center"
+                    x:FieldModifier="public"
+                    KeyboardAcceleratorPlacementMode="Hidden"
+                    PlaceholderText="{x:Bind Loc.Get('搜索页面')}"
+                    QueryIcon="Find"
+                    QuerySubmitted="OnControlsSearchBoxQuerySubmitted"
+                    TextChanged="OnControlsSearchBoxTextChanged">
+                    <AutoSuggestBox.KeyboardAccelerators>
+                        <KeyboardAccelerator
+                            Key="F"
+                            Invoked="CtrlF_Invoked"
+                            Modifiers="Control" />
+                    </AutoSuggestBox.KeyboardAccelerators>
+                </AutoSuggestBox>
+            </TitleBar.Content>
+        </TitleBar>
+
+        <!-- 侧栏 NavigationView + 内容 Frame（Gallery 框架核心） -->
+        <NavigationView
+            x:Name="NavigationViewControl"
+            Grid.Row="1"
+            IsBackButtonVisible="Collapsed"
+            IsPaneToggleButtonVisible="False"
+            IsTabStop="False"
+            Loaded="OnNavigationViewControlLoaded"
+            SelectionChanged="OnNavigationViewSelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem
+                    x:Name="HomeItem"
+                    Content="主页"
+                    Icon="Home"
+                    Tag="Home" />
+                <NavigationViewItem
+                    x:Name="DemoItem"
+                    Content="演示"
+                    Tag="Demo">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE7F4;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+            <Frame
+                x:Name="rootFrame"
+                Navigated="OnRootFrameNavigated" />
+        </NavigationView>
+    </Grid>
+</Window>

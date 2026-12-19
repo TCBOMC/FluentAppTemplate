@@ -1,0 +1,64 @@
+<Page
+    x:Class="FluentAppTemplate.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+    <ScrollView VerticalScrollBarVisibility="Auto">
+        <Grid MaxWidth="1064" Margin="36,28,36,36" HorizontalAlignment="Left">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- 欢迎区 -->
+            <StackPanel Spacing="10">
+                <TextBlock
+                    AutomationProperties.HeadingLevel="Level1"
+                    Style="{StaticResource TitleLargeTextBlockStyle}"
+                    Text="{x:Bind Loc.Get('欢迎使用'), Mode=OneWay}" />
+                <TextBlock
+                    MaxWidth="720"
+                    Style="{StaticResource BodyTextBlockStyle}"
+                    Text="{x:Bind Loc.Get('欢迎说明'), Mode=OneWay}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- 说明卡片 -->
+            <Border
+                Grid.Row="1"
+                Margin="0,28,0,0"
+                Padding="24"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel Spacing="12">
+                    <TextBlock
+                        AutomationProperties.HeadingLevel="Level2"
+                        Style="{StaticResource SubtitleTextBlockStyle}"
+                        Text="{x:Bind Loc.Get('模板包含'), Mode=OneWay}" />
+                    <TextBlock
+                        Style="{StaticResource BodyTextBlockStyle}"
+                        Text="{x:Bind Loc.Get('模板包含说明'), Mode=OneWay}"
+                        TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Click="GoDemo_Click" Content="{x:Bind Loc.Get('打开演示页'), Mode=OneWay}" />
+                        <Button Click="GoSettings_Click" Content="{x:Bind Loc.Get('打开设置页'), Mode=OneWay}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 复用的主题资源提示 -->
+            <TextBlock
+                Grid.Row="2"
+                Margin="0,24,0,0"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{x:Bind Loc.Get('主页提示'), Mode=OneWay}"
+                TextWrapping="Wrap" />
+        </Grid>
+    </ScrollView>
+</Page>
