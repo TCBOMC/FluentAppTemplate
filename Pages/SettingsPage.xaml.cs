@@ -41,9 +41,11 @@ public sealed partial class SettingsPage : Page
     {
         _ready = false;
 
+        // 先填充选项文本再设置选中项：否则选中项 Content 为空时，ComboBox 会显示空白
+        ReloadThemeText();
+
         // 主题：0 跟随系统 / 1 浅色 / 2 深色
         themeMode.SelectedIndex = Math.Clamp(_settings.Theme, 0, 2);
-        ReloadThemeText();
 
         // 导航位置
         navigationLocation.SelectedIndex = _settings.IsLeftMode ? 0 : 1;
