@@ -54,5 +54,16 @@
     <message><source>语言设置</source><translation>言語</translation></message>
     <message><source>选择界面语言</source><translation>インターフェースで使用する言語を選択</translation></message>
     <message><source>关于说明</source><translation>WinUI Gallery フレームワークをベースにした汎用テンプレート。</translation></message>
+    <message><source>检查更新</source><translation>更新を確認</translation></message>
+    <message><source>启动时自动检查更新说明</source><translation>起動時に GitHub の新しいバージョンをバックグラウンドで静かに確認し、新しいバージョンがある場合のみ通知します</translation></message>
+    <message><source>发现新版本</source><translation>新しいバージョンがあります</translation></message>
+    <message><source>发现新版本说明</source><translation>現在のバージョンは {0}、新しいバージョン {1} が公開されています。今すぐ更新プログラムをダウンロードしてインストールしますか？</translation></message>
+    <message><source>关闭检查更新功能</source><translation>更新の確認をオフにする</translation></message>
+    <message><source>复制下载链接</source><translation>ダウンロードリンクをコピー</translation></message>
+    <message><source>已复制下载链接</source><translation>ダウンロードリンクをコピーしました</translation></message>
+    <message><source>更新</source><translation>更新</translation></message>
+    <message><source>取消</source><translation>キャンセル</translation></message>
+    <message><source>正在下载更新…</source><translation>更新をダウンロードしています…</translation></message>
+    <message><source>下载更新失败</source><translation>更新のダウンロードに失敗しました。接続を確認して再試行するか、ダウンロードリンクをコピーしてください。</translation></message>
 </context>
 </TS>

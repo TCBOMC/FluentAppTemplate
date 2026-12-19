@@ -54,5 +54,16 @@
     <message><source>语言设置</source><translation>語言</translation></message>
     <message><source>选择界面语言</source><translation>選擇應用程式介面使用的語言</translation></message>
     <message><source>关于说明</source><translation>一個基於 WinUI Gallery 框架的通用範本。</translation></message>
+    <message><source>检查更新</source><translation>檢查更新</translation></message>
+    <message><source>启动时自动检查更新说明</source><translation>啟動時在背景靜默檢查 GitHub 上的新版本，僅在有新版本時提示</translation></message>
+    <message><source>发现新版本</source><translation>發現新版本</translation></message>
+    <message><source>发现新版本说明</source><translation>目前版本 {0}，新版本 {1} 已發佈。是否立即下載並安裝更新？</translation></message>
+    <message><source>关闭检查更新功能</source><translation>關閉檢查更新功能</translation></message>
+    <message><source>复制下载链接</source><translation>複製下載連結</translation></message>
+    <message><source>已复制下载链接</source><translation>已複製下載連結</translation></message>
+    <message><source>更新</source><translation>更新</translation></message>
+    <message><source>取消</source><translation>取消</translation></message>
+    <message><source>正在下载更新…</source><translation>正在下載更新…</translation></message>
+    <message><source>下载更新失败</source><translation>下載更新失敗，請檢查網路連線後重試，或複製下載連結手動下載。</translation></message>
 </context>
 </TS>

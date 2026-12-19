@@ -59,6 +59,19 @@
                         </ComboBox>
                     </toolkit:SettingsCard>
 
+                    <toolkit:SettingsCard
+                        Description="{x:Bind Loc.Get('启动时自动检查更新说明'), Mode=OneWay}"
+                        Header="{x:Bind Loc.Get('检查更新'), Mode=OneWay}">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE895;" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <ToggleSwitch
+                            x:Name="checkUpdatesToggle"
+                            OffContent="{x:Bind Loc.Get('关闭'), Mode=OneWay}"
+                            OnContent="{x:Bind Loc.Get('开启'), Mode=OneWay}"
+                            Toggled="checkUpdatesToggle_Toggled" />
+                    </toolkit:SettingsCard>
+
                     <!-- 语言 -->
                     <TextBlock
                         Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"

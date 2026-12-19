@@ -54,5 +54,16 @@
     <message><source>语言设置</source><translation>Язык</translation></message>
     <message><source>选择界面语言</source><translation>Выберите язык интерфейса</translation></message>
     <message><source>关于说明</source><translation>Универсальный шаблон на основе платформы WinUI Gallery.</translation></message>
+    <message><source>检查更新</source><translation>Проверять обновления</translation></message>
+    <message><source>启动时自动检查更新说明</source><translation>Тихо проверять новые версии на GitHub при запуске и уведомлять только при наличии новой версии</translation></message>
+    <message><source>发现新版本</source><translation>Доступна новая версия</translation></message>
+    <message><source>发现新版本说明</source><translation>Текущая версия {0}, доступна новая версия {1}. Скачать и установить обновление сейчас?</translation></message>
+    <message><source>关闭检查更新功能</source><translation>Отключить проверку обновлений</translation></message>
+    <message><source>复制下载链接</source><translation>Копировать ссылку для скачивания</translation></message>
+    <message><source>已复制下载链接</source><translation>Ссылка скопирована</translation></message>
+    <message><source>更新</source><translation>Обновить</translation></message>
+    <message><source>取消</source><translation>Отмена</translation></message>
+    <message><source>正在下载更新…</source><translation>Загрузка обновления…</translation></message>
+    <message><source>下载更新失败</source><translation>Не удалось скачать обновление. Проверьте подключение и повторите попытку или скопируйте ссылку для скачивания.</translation></message>
 </context>
 </TS>

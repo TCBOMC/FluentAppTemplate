@@ -91,7 +91,9 @@ public sealed partial class MainWindow : Window
     private static ElementTheme ThemeToElement(int theme) => theme == 1 ? ElementTheme.Light
         : theme == 2 ? ElementTheme.Dark : ElementTheme.Default;
 
-    private void RootGrid_Loaded(object sender, RoutedEventArgs e)
+    private bool _updateCheckStarted;
+
+    private async void RootGrid_Loaded(object sender, RoutedEventArgs e)
     {
         TitleBarHelper.ApplySystemThemeToCaptionButtons(this, RootGrid.ActualTheme);
         // 默认进入主页（Gallery 的启动行为）
@@ -99,6 +101,34 @@ public sealed partial class MainWindow : Window
         {
             rootFrame.Navigate(typeof(HomePage));
             HomeItem.IsSelected = true;
+        }
+
+        if (!_updateCheckStarted)
+        {
+            _updateCheckStarted = true;
+            await CheckForUpdatesOnStartupAsync();
+        }
+    }
+
+    /// <summary>启动时静默检查更新：无更新或连接失败不提示，有新版本才弹窗。</summary>
+    private async System.Threading.Tasks.Task CheckForUpdatesOnStartupAsync()
+    {
+        try
+        {
+            if (!AppSettings.Load().CheckForUpdates) return;
+
+            UpdateInfo info = await UpdateService.CheckForUpdateAsync();
+            if (info == null) return;
+
+            // 检查期间用户可能在设置里关闭了检查更新
+            if (!AppSettings.Load().CheckForUpdates) return;
+            if (RootGrid.XamlRoot == null) return;
+
+            await UpdateDialog.ShowAsync(RootGrid.XamlRoot, RootGrid.ActualTheme, info);
+        }
+        catch
+        {
+            // 更新检查的任何异常都不应影响正常启动
         }
     }
 

@@ -53,6 +53,9 @@ public sealed partial class SettingsPage : Page
         // 导航位置
         navigationLocation.SelectedIndex = _settings.IsLeftMode ? 0 : 1;
 
+        // 启动时检查更新
+        checkUpdatesToggle.IsOn = _settings.CheckForUpdates;
+
         // 语言列表
         languageMode.ItemsSource = Loc.Languages;
         string selected = string.IsNullOrEmpty(_settings.Language)
@@ -82,6 +85,13 @@ public sealed partial class SettingsPage : Page
         _settings.IsLeftMode = navigationLocation.SelectedIndex == 0;
         _settings.Save();
         ApplyNavigationMode(_settings.IsLeftMode);
+    }
+
+    private void checkUpdatesToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        _settings.CheckForUpdates = checkUpdatesToggle.IsOn;
+        _settings.Save();
     }
 
     private void languageMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
