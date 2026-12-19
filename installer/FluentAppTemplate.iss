@@ -1,6 +1,6 @@
 #define MyAppName "FluentAppTemplate"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.0.2"
+  #define MyAppVersion "0.0.3"
 #endif
 #define MyAppPublisher "YourName"
 #define MyAppURL "https://github.com/YourName/FluentAppTemplate"
@@ -128,6 +128,26 @@ french.ModeUpdateHint=Met à jour la version installée %1 (%2) sur place, sans 
 spanish.ModeUpdateHint=Actualiza la versión instalada %1 (%2) directamente, sin elegir carpeta.
 russian.ModeUpdateHint=Обновляет установленную версию %1 (%2) на месте без выбора папки.
 
+english.ModeUpdateForAll=Continue update (all users)
+simpchinese.ModeUpdateForAll=继续更新（为所有用户）
+tradchinese.ModeUpdateForAll=繼續更新（為所有使用者）
+japanese.ModeUpdateForAll=更新を続行（すべてのユーザー）
+korean.ModeUpdateForAll=업데이트 계속(모든 사용자)
+german.ModeUpdateForAll=Update fortsetzen (alle Benutzer)
+french.ModeUpdateForAll=Continuer la mise à jour (tous les utilisateurs)
+spanish.ModeUpdateForAll=Continuar actualización (todos los usuarios)
+russian.ModeUpdateForAll=Продолжить обновление (все пользователи)
+
+english.ModeUpdateForMe=Continue update (for me)
+simpchinese.ModeUpdateForMe=继续更新（为我）
+tradchinese.ModeUpdateForMe=繼續更新（為我）
+japanese.ModeUpdateForMe=更新を続行（現在のユーザー）
+korean.ModeUpdateForMe=업데이트 계속(현재 사용자)
+german.ModeUpdateForMe=Update fortsetzen (für mich)
+french.ModeUpdateForMe=Continuer la mise à jour (pour moi)
+spanish.ModeUpdateForMe=Continuar actualización (para mí)
+russian.ModeUpdateForMe=Продолжить обновление (для меня)
+
 english.ScopeAllUsers=all users
 simpchinese.ScopeAllUsers=所有用户
 tradchinese.ScopeAllUsers=所有使用者
@@ -228,6 +248,8 @@ var
   BtnAllUsers: TNewButton;
   BtnCurrentUser: TNewButton;
   BtnUpdate: TNewButton;
+  BtnUpdateMachine: TNewButton;
+  BtnUpdateUser: TNewButton;
   HigherPage: TWizardPage;
   HigherText: TNewStaticText;
   HigherCheck: TNewCheckBox;
@@ -416,6 +438,21 @@ begin
 end;
 
 
+procedure SelectExisting(const Scope: String);
+begin
+  ExistingScope := Scope;
+  if Scope = 'machine' then
+  begin
+    ExistingDir := MachineDir;
+    ExistingVersion := MachineVer;
+  end
+  else
+  begin
+    ExistingDir := UserDir;
+    ExistingVersion := UserVer;
+  end;
+end;
+
 procedure EnterUpdateMode;
 begin
   ModeChosen := True;
@@ -464,12 +501,24 @@ end;
 procedure BtnUpdateClick(Sender: TObject);
 begin
   if ExistingScope = 'machine' then
-    LaunchElevated('update')
+    LaunchElevated('updatemachine')
   else
   begin
     EnterUpdateMode;
     WizardForm.NextButton.OnClick(WizardForm.NextButton);
   end;
+end;
+
+procedure BtnUpdateMachineClick(Sender: TObject);
+begin
+  LaunchElevated('updatemachine');
+end;
+
+procedure BtnUpdateUserClick(Sender: TObject);
+begin
+  SelectExisting('user');
+  EnterUpdateMode;
+  WizardForm.NextButton.OnClick(WizardForm.NextButton);
 end;
 
 procedure CreateModePage;
@@ -524,6 +573,31 @@ begin
     BtnUpdate.OnClick := @BtnUpdateClick;
     BtnUpdate.Parent := ModePage.Surface;
     BtnUpdate.AdjustHeightIfCommandLink;
+  end
+  else if ExistingCount = 2 then
+  begin
+    // 机器级和当前用户各有一份安装时，分别提供原地覆盖对应那一份的更新入口。
+    BtnUpdateMachine := TNewButton.Create(ModePage);
+    BtnUpdateMachine.Style := bsCommandLink;
+    BtnUpdateMachine.Caption := CustomMessage('ModeUpdateForAll');
+    BtnUpdateMachine.ElevationRequired := True;
+    BtnUpdateMachine.Left := ScaleX(0);
+    BtnUpdateMachine.Top := Top;
+    BtnUpdateMachine.Width := ModePage.SurfaceWidth;
+    BtnUpdateMachine.OnClick := @BtnUpdateMachineClick;
+    BtnUpdateMachine.Parent := ModePage.Surface;
+    BtnUpdateMachine.AdjustHeightIfCommandLink;
+    Top := BtnUpdateMachine.Top + BtnUpdateMachine.Height + ScaleY(8);
+
+    BtnUpdateUser := TNewButton.Create(ModePage);
+    BtnUpdateUser.Style := bsCommandLink;
+    BtnUpdateUser.Caption := CustomMessage('ModeUpdateForMe');
+    BtnUpdateUser.Left := ScaleX(0);
+    BtnUpdateUser.Top := Top;
+    BtnUpdateUser.Width := ModePage.SurfaceWidth;
+    BtnUpdateUser.OnClick := @BtnUpdateUserClick;
+    BtnUpdateUser.Parent := ModePage.Surface;
+    BtnUpdateUser.AdjustHeightIfCommandLink;
   end;
 end;
 
@@ -564,10 +638,33 @@ begin
 
   CreateHigherPage;
 
-  if ChoiceParam = 'update' then
+  if ChoiceParam = 'updatemachine' then
+  begin
+    if MachineFound then
+    begin
+      SelectExisting('machine');
+      EnterUpdateMode;
+    end
+    else
+      Log('Machine update requested but no machine-wide install record was found; continuing as a normal install');
+  end
+  else if ChoiceParam = 'updateuser' then
+  begin
+    if UserFound then
+    begin
+      SelectExisting('user');
+      EnterUpdateMode;
+    end
+    else
+      Log('User update requested but no current-user install record was found; continuing as a normal install');
+  end
+  else if ChoiceParam = 'update' then
   begin
     if ExistingCount = 1 then
-      EnterUpdateMode
+    begin
+      SelectExisting(ExistingScope);
+      EnterUpdateMode;
+    end
     else
       Log('Update requested but install record count is not 1; continuing as a normal install');
   end;
