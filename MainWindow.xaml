@@ -12,7 +12,10 @@
         <MicaBackdrop />
     </Window.SystemBackdrop>
 
-    <Grid x:Name="RootGrid" Loaded="RootGrid_Loaded">
+    <Grid
+        x:Name="RootGrid"
+        Loaded="RootGrid_Loaded"
+        PointerPressed="RootGrid_PointerPressed">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -26,18 +29,20 @@
             IsBackButtonVisible="{x:Bind RootFrame.CanGoBack, Mode=OneWay}"
             IsPaneToggleButtonVisible="True"
             PaneToggleRequested="TitleBar_PaneToggleRequested">
-            <!--
-                注意：WinAppSDK 1.8 的 TitleBar 还没有 2.1 才加入的拖动区域自动识别
-                （IsDragRegion / RecomputeDragRegions），TitleBar.Content 的空白区域会挡住拖动。
-                因此沿用 2.1 之前官方 Gallery 的写法：搜索框固定宽度并居中，两侧留出空白区域可拖动。
-            -->
+            <TitleBar.Resources>
+                <!--
+                    TitleBar.Content 默认 Center 对齐，会按内容 DesiredSize 定宽。
+                    覆盖为 Stretch，让搜索框填充至 MaxWidth（与官方 Gallery 一致）。
+                -->
+                <HorizontalAlignment x:Key="TitleBarContentHorizontalAlignment">Stretch</HorizontalAlignment>
+            </TitleBar.Resources>
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="/Assets/app.ico" />
             </TitleBar.IconSource>
             <TitleBar.Content>
                 <AutoSuggestBox
                     x:Name="controlsSearchBox"
-                    Width="320"
+                    MaxWidth="580"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Center"
                     x:FieldModifier="public"
@@ -60,6 +65,8 @@
         <NavigationView
             x:Name="NavigationViewControl"
             Grid.Row="1"
+            Canvas.ZIndex="0"
+            DisplayModeChanged="OnPaneDisplayModeChanged"
             IsBackButtonVisible="Collapsed"
             IsPaneToggleButtonVisible="False"
             IsTabStop="False"

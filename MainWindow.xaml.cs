@@ -4,6 +4,8 @@ using System.Linq;
 using FluentAppTemplate.Models;
 using FluentAppTemplate.Pages;
 using FluentAppTemplate.Services;
+using Microsoft.UI.Input;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -15,6 +17,10 @@ public sealed partial class MainWindow : Window
 {
     private readonly AppSettings _settings;
 
+    private OverlappedPresenter WindowPresenter { get; }
+
+    private OverlappedPresenterState CurrentWindowState { get; set; }
+
     public LocalizationService Loc => LocalizationService.Instance;
 
     public Frame RootFrame => rootFrame;
@@ -25,22 +31,61 @@ public sealed partial class MainWindow : Window
     {
         _settings = AppSettings.Load();
         InitializeComponent();
+        SetWindowProperties();
 
-        ExtendsContentIntoTitleBar = true;
-        SetTitleBar(titleBar);
         RootGrid.RequestedTheme = ThemeToElement(_settings.Theme);
         RootGrid.ActualThemeChanged += (_, _) =>
             TitleBarHelper.ApplySystemThemeToCaptionButtons(this, RootGrid.ActualTheme);
 
-        TitleBarHelper.ApplySystemThemeToCaptionButtons(this, RootGrid.ActualTheme);
-        AppWindow.SetIcon("Assets/app.ico");
+        // Workaround for WinUI issue #9934:
+        // https://github.com/microsoft/microsoft-ui-xaml/issues/9934.
+        // See `AdjustNavigationViewMargin()` for implementation details.
+        if (AppWindow.Presenter is OverlappedPresenter windowPresenter)
+        {
+            WindowPresenter = windowPresenter;
+            CurrentWindowState = WindowPresenter.State;
+            AdjustNavigationViewMargin(force: true);
+            AppWindow.Changed += (_, _) => AdjustNavigationViewMargin();
+        }
 
         // 恢复侧栏位置
         NavigationViewControl.PaneDisplayMode = _settings.IsLeftMode
             ? NavigationViewPaneDisplayMode.Auto
             : NavigationViewPaneDisplayMode.Top;
+        OnPaneDisplayModeChanged(NavigationViewControl, null);
 
         ApplyLocalizationToUI();
+    }
+
+    // ===== 窗口与标题栏设置（照搬官方 Gallery 的 SetWindowProperties）=====
+
+    private void SetWindowProperties()
+    {
+        this.Title = "FluentAppTemplate";
+        this.ExtendsContentIntoTitleBar = true;
+        this.SetTitleBar(titleBar);
+        this.AppWindow.SetIcon("Assets/app.ico");
+        this.AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+
+        MinWidth = 640;
+        MinHeight = 500;
+    }
+
+    // Adjusts the NavigationView margin based on the window state
+    // to fix the gap between the caption buttons and the NavigationView.
+    // Use `force = true` to ensure adjustment on the first call.
+    private void AdjustNavigationViewMargin(bool? force = null)
+    {
+        if (WindowPresenter is null ||
+            (WindowPresenter.State == CurrentWindowState && force is not true))
+        {
+            return;
+        }
+
+        NavigationViewControl.Margin = WindowPresenter.State == OverlappedPresenterState.Maximized
+            ? new Thickness(0, -1, 0, 0)
+            : new Thickness(0, -2, 0, 0);
+        CurrentWindowState = WindowPresenter.State;
     }
 
     private static ElementTheme ThemeToElement(int theme) => theme == 1 ? ElementTheme.Light
@@ -54,6 +99,40 @@ public sealed partial class MainWindow : Window
         {
             rootFrame.Navigate(typeof(HomePage));
             HomeItem.IsSelected = true;
+        }
+    }
+
+    private void RootGrid_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        PointerPointProperties props = e.GetCurrentPoint(null).Properties;
+
+        if (props.IsXButton1Pressed)
+        {
+            if (rootFrame.CanGoBack)
+            {
+                rootFrame.GoBack();
+                e.Handled = true;
+            }
+        }
+        else if (props.IsXButton2Pressed)
+        {
+            if (rootFrame.CanGoForward)
+            {
+                rootFrame.GoForward();
+                e.Handled = true;
+            }
+        }
+    }
+
+    private void OnPaneDisplayModeChanged(NavigationView sender, NavigationViewDisplayModeChangedEventArgs args)
+    {
+        if (sender.PaneDisplayMode == NavigationViewPaneDisplayMode.Top)
+        {
+            titleBar.IsPaneToggleButtonVisible = false;
+        }
+        else
+        {
+            titleBar.IsPaneToggleButtonVisible = true;
         }
     }
 
