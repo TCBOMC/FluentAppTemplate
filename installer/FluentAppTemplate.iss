@@ -5,6 +5,15 @@
 #define MyAppPublisher "YourName"
 #define MyAppURL "https://github.com/YourName/FluentAppTemplate"
 #define MyAppExeName "FluentAppTemplate.exe"
+; AppId 写成 "{{GUID}" 是 Inno Setup 规定的正确写法，不是少了右括号，请勿“修正”：
+;   - Inno 把单个 "{" 当作常量占位符（如 {app}）的起始符，所以开头的 "{" 必须写成 "{{" 转义，
+;     编译后只会还原成一个字面量 "{"。
+;   - 结尾的 "}" 不是特殊字符，不需要也不应该转义或重复，直接原样输出即可。
+; 因此 "{{2c8a9d40-6f1e-4b7a-9c3d-8e5f0a1b2c3d}" 编译后实际 AppId 是
+;   {2c8a9d40-6f1e-4b7a-9c3d-8e5f0a1b2c3d}
+; 即标准的「{GUID}」形式，卸载键为 {2c8a9d40-...-8e5f0a1b2c3d}_is1。
+; 若为了“看起来闭合”在末尾再补一个 "}" 变成 "{{GUID}}"，实际 AppId 会变成 {GUID}}，
+; 卸载键结尾多出一个 "}"。旧版本 0.0.2 及以前正是这个 bug，见下方 LegacyUninstallSubKey。
 #define MyAppId "{{2c8a9d40-6f1e-4b7a-9c3d-8e5f0a1b2c3d}"
 #define SourceDir "..\bin\x64\Release\net8.0-windows10.0.19041.0\win-x64"
 #define AppIcon "app.ico"
