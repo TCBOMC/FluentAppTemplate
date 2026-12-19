@@ -1,6 +1,6 @@
 #define MyAppName "FluentAppTemplate"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.0.4"
+  #define MyAppVersion "0.0.5"
 #endif
 #define MyAppPublisher "YourName"
 #define MyAppURL "https://github.com/YourName/FluentAppTemplate"
