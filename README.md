@@ -85,7 +85,7 @@ dotnet build FluentAppTemplate.csproj -p:Platform=x64
 
 ## 关键设计要点（来自实战）
 
-- **unpackaged 正确组合**：`WindowsAppSDKSelfContained=true` + `SelfContained=false`，不要开 `WindowsAppSdkBootstrapInitialize`，否则启动即退（exit 0x7F）。
+- **unpackaged 正确组合**：`WindowsAppSDKSelfContained=true` + `SelfContained=true`（.NET 运行时自包含，安装包内置依赖，目标机器无需预装 .NET），不要开 `WindowsAppSdkBootstrapInitialize`，否则启动即退（exit 0x7F）。
 - **XAML 属性初值**：可能抛异常的初值放 code-behind；`App` 挂 `UnhandledException` 写日志到 `%TEMP%\FluentAppTemplate_crash.log`，便于定位启动崩溃。
 - **主题切换**：设 `RootGrid.RequestedTheme` 后要显式调 `TitleBarHelper.ApplySystemThemeToCaptionButtons`（`ActualTheme` 没变时不会触发事件）。
 - **多语言**：翻译文件是 Qt `.ts` 格式，由 `LocalizationService` 自己解析，不依赖 Qt；缺省语言回退中文原文；语言代码用下划线（`zh_CN`），系统语言自动按前缀匹配。
