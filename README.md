@@ -78,6 +78,7 @@ dotnet build FluentAppTemplate.csproj -p:Platform=x64
 
 - 触发器只有两个：推送 `v*` 标签、手动 `workflow_dispatch`。**普通提交不打包**，也不会有 bot 回写版本号（本模板没有 `.version.json`）。
 - 推 `v1.2.3` → 版本号取 `1.2.3`，安装包名为 `FluentAppTemplate_Setup_1.2.3.exe`，并发布同名 Release。
+- Release 更新说明优先取仓库内的 `.github/release-notes/<tag>.md`（如 `.github/release-notes/v1.2.3.md`），其次取附注标签的标签说明（`git tag -a v1.2.3 -m "更新说明"`）；两者都没有时回退为 GitHub 自动生成的变更说明。自定义说明末尾会自动附加从上一个标签到当前标签的 Full Changelog 对比链接。
 - tag 所指向的提交 message **不要**含 `[skip ci]`，否则 GitHub 会跳过整个 workflow。
 - Windows runner 预装 Inno Setup 6；如需中文安装向导，保留 `installer/Languages/*.isl`。
 - 手动触发会按最新 tag 递增版本并创建新 tag；推该 tag 会再次触发一次打包（这是设计如此）。
